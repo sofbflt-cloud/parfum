@@ -108,7 +108,7 @@ jobs:
           emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             adb install -r app-release.apk
             adb logcat -c
             adb shell am force-stop com.scentlab.perfumery
@@ -125,6 +125,11 @@ jobs:
               grep -n -A 20 -B 10 -E "FATAL EXCEPTION|ReactNativeJS|AndroidRuntime|SIGSEGV|Fatal signal" startup-logcat.txt || true
               exit 1
             fi
+            if grep -E "FATAL EXCEPTION|Fatal signal" startup-logcat.txt >/dev/null 2>&1; then
+              echo "A fatal Android exception was recorded during startup."
+              grep -n -A 20 -B 10 -E "FATAL EXCEPTION|Fatal signal" startup-logcat.txt || true
+              exit 1
+            fi
             echo "SCENT LAB remained running after launch."
       - name: Upload startup diagnostics
         if: always()
@@ -135,9 +140,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Upload standalone APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: scent-lab-android-release-apk
           path: app-release.apk
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
