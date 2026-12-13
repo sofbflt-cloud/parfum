@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "SCENT LAB",
+    "slug": "scent-lab",
+    "scheme": "scentlab",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.scentlab.perfumery",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#2E2432"
+      }
+    },
+    "extra": {
+      "projectName": "SCENT LAB"
+    }
+  }
+}
