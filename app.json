@@ -3,19 +3,27 @@
     "name": "SCENT LAB",
     "slug": "scent-lab",
     "scheme": "scentlab",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "android": {
       "package": "com.scentlab.perfumery",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
-        "backgroundColor": "#2E2432"
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "backgroundColor": "#120D16"
       }
     },
     "extra": {
       "projectName": "SCENT LAB"
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "imageWidth": 240,
+      "resizeMode": "contain",
+      "backgroundColor": "#120D16"
     }
   }
 }
