@@ -8,6 +8,8 @@ on:
       - "app.json"
       - "package.json"
       - "src/**"
+      - "assets/**"
+      - "scripts/**"
       - ".github/workflows/android-apk-final.yml"
   workflow_dispatch:
 permissions:
@@ -15,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 100
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,11 +38,18 @@ jobs:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - name: Install npm dependencies
         run: npm install --no-audit --no-fund
+      - name: Install icon renderer
+        run: npm install --no-save --no-audit --no-fund sharp
+      - name: Generate app icon and splash assets
+        run: node scripts/generate-icons.mjs
       - name: Verify project
         run: |
           node --version
           npm --version
           npm run check
+          test -s assets/icon.png
+          test -s assets/adaptive-foreground.png
+          test -s assets/splash.png
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
       - name: Build release APK with embedded JavaScript
@@ -81,6 +90,42 @@ jobs:
           test -s app-release.apk
           file app-release.apk
           sha256sum app-release.apk
+      - name: Smoke test app startup on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            adb install -r app-release.apk
+            adb logcat -c
+            adb shell am force-stop com.scentlab.perfumery
+            adb shell monkey -p com.scentlab.perfumery 1
+            sleep 25
+            adb logcat -d -v time > startup-logcat.txt
+            if ! adb shell pidof com.scentlab.perfumery >/dev/null; then
+              echo "SCENT LAB process exited during startup."
+              grep -n -A 20 -B 10 -E "FATAL EXCEPTION|ReactNativeJS|AndroidRuntime|SIGSEGV|Fatal signal" startup-logcat.txt || true
+              exit 1
+            fi
+            if ! adb shell dumpsys activity activities | grep -m 1 "com.scentlab.perfumery" >/dev/null; then
+              echo "SCENT LAB activity not visible after launch."
+              grep -n -A 20 -B 10 -E "FATAL EXCEPTION|ReactNativeJS|AndroidRuntime|SIGSEGV|Fatal signal" startup-logcat.txt || true
+              exit 1
+            fi
+            echo "SCENT LAB remained running after launch."
+      - name: Upload startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scent-lab-startup-diagnostics
+          path: startup-logcat.txt
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload standalone APK
         uses: actions/upload-artifact@v4
         with:
