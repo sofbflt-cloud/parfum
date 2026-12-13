@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
-  I18nManager,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -25,7 +24,6 @@ import type {
   PersistedState
 } from "./src/types";
 
-I18nManager.allowRTL(true);
 
 const COLORS = {
   ink: "#29232D",
@@ -1097,3 +1095,53 @@ const styles = StyleSheet.create({
   pickerItemName: { color: COLORS.ink, fontSize: 12, fontWeight: "800" },
   pickerItemFamily: { color: COLORS.muted, fontSize: 10 }
 });
+
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { message: string | null }
+> {
+  state: { message: string | null } = { message: null };
+
+  static getDerivedStateFromError(error: unknown): { message: string } {
+    return {
+      message: error instanceof Error ? error.message : String(error)
+    };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    console.error("SCENT LAB render failure", error, info.componentStack);
+  }
+
+  render(): React.ReactNode {
+    if (this.state.message) {
+      return (
+        <SafeAreaView style={styles.safe}>
+          <StatusBar barStyle="dark-content" />
+          <View style={{ flex: 1, justifyContent: "center", padding: 24 }}>
+            <Text style={{ color: COLORS.plum, fontSize: 22, fontWeight: "900", marginBottom: 12 }}>
+              SCENT LAB
+            </Text>
+            <Text style={{ color: COLORS.ink, fontSize: 16, fontWeight: "800", marginBottom: 8 }}>
+              حدث خطأ أثناء تشغيل التطبيق
+            </Text>
+            <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 20 }}>
+              {this.state.message}
+            </Text>
+            <Text style={{ color: COLORS.muted, fontSize: 11, lineHeight: 18, marginTop: 16 }}>
+              أغلق التطبيق وافتحه مجددًا. إذا استمر الخطأ، أرسل هذه الرسالة للدعم.
+            </Text>
+          </View>
+        </SafeAreaView>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function RootApp(): React.JSX.Element {
+  return (
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
+  );
+}
