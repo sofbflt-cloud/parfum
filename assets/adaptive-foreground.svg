@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0BE"/><stop offset=".28" stop-color="#D9A84F"/><stop offset=".58" stop-color="#FFF0C0"/><stop offset="1" stop-color="#936020"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".19"/><stop offset=".5" stop-color="#D5A34A" stop-opacity=".07"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="512" cy="478" r="365" fill="none" stroke="url(#gold)" stroke-width="13" opacity=".86"/>
+<path d="M512 155 C485 193 472 217 512 244 C552 217 539 193 512 155Z" fill="url(#gold)" filter="url(#glow)"/>
+<path d="M428 278 H596 V354 H428 Z" fill="url(#gold)"/>
+<path d="M445 354 H579 V414 H445 Z" fill="url(#glass)" stroke="url(#gold)" stroke-width="13"/>
+<path d="M390 414 Q357 414 357 451 V713 Q357 790 435 790 H589 Q667 790 667 713 V451 Q667 414 634 414 Z" fill="url(#glass)" stroke="url(#gold)" stroke-width="19"/>
+<path d="M411 442 Q387 445 387 470 V704 Q387 759 439 759 H585 Q637 759 637 704 V470 Q637 445 613 442" fill="none" stroke="#FFF0C0" stroke-width="7" opacity=".72"/>
+<path d="M421 637 C472 542 547 534 603 446 C599 555 560 603 512 636 C552 628 585 649 595 696 C550 675 518 670 486 694 C455 716 432 685 437 654 C440 638 451 624 469 611 C451 614 435 624 421 637Z" fill="url(#gold)" filter="url(#glow)"/>
+<path d="M475 662 C510 625 539 584 563 542" fill="none" stroke="#FFF4D8" stroke-width="12" stroke-linecap="round"/>
+</svg>
