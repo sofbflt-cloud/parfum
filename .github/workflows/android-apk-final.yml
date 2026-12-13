@@ -15,7 +15,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,19 +43,48 @@ jobs:
           npm run check
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
-      - name: Build debug APK
+      - name: Build release APK with embedded JavaScript
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
-      - name: Verify APK
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+      - name: Sign and verify standalone APK
+        shell: bash
         run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          file "$APK"
-          sha256sum "$APK"
-      - name: Upload APK artifact
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          INPUT_APK="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -s "$INPUT_APK" ]; then
+            INPUT_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          fi
+          test -s "$INPUT_APK"
+
+          mkdir -p "$RUNNER_TEMP/apk-signing"
+          KEYSTORE="$RUNNER_TEMP/apk-signing/scent-lab-ci.keystore"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storepass android -keypass android \
+            -alias scentlab \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=SCENT LAB CI,O=SCENT LAB,C=US"
+
+          if "$BUILD_TOOLS/apksigner" verify "$INPUT_APK" >/dev/null 2>&1; then
+            cp "$INPUT_APK" app-release.apk
+          else
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$INPUT_APK" "$RUNNER_TEMP/app-release-aligned.apk"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$KEYSTORE" --ks-key-alias scentlab \
+              --ks-pass pass:android --key-pass pass:android \
+              --out app-release.apk "$RUNNER_TEMP/app-release-aligned.apk"
+          fi
+
+          "$BUILD_TOOLS/apksigner" verify --verbose app-release.apk
+          unzip -l app-release.apk | grep -E 'assets/index.android.bundle'
+          test -s app-release.apk
+          file app-release.apk
+          sha256sum app-release.apk
+      - name: Upload standalone APK
         uses: actions/upload-artifact@v4
         with:
-          name: scent-lab-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: scent-lab-android-release-apk
+          path: app-release.apk
           if-no-files-found: error
           retention-days: 30
