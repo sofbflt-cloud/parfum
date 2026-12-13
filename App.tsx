@@ -721,7 +721,7 @@ function App(): React.JSX.Element {
   if (!ready) {
     return (
       <SafeAreaView style={styles.safe}>
-        <StatusBar barStyle="dark-content" backgroundColor={COLORS.paper} />
+        <StatusBar barStyle="dark-content" />
         <View style={styles.loading}><Text style={styles.brandName}>SCENT LAB</Text><Text style={styles.mutedSmall}>{t("loading")}</Text></View>
       </SafeAreaView>
     );
@@ -729,7 +729,7 @@ function App(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.paper} />
+      <StatusBar barStyle="dark-content" />
       <KeyboardAvoidingView style={styles.shell} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {renderHeader()}
         <ScrollView
