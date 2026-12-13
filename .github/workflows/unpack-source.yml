@@ -1,0 +1,41 @@
+name: Import complete source bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'SCENT-LAB-source.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract complete source tree
+        run: |
+          unzip -oq SCENT-LAB-source.zip -d .
+          rm SCENT-LAB-source.zip
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run project tests and validation
+        run: npm run check
+      - name: Run Expo Doctor
+        continue-on-error: true
+        run: npx expo-doctor
+      - name: Commit extracted application source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add complete SCENT LAB application source"
+          git push
