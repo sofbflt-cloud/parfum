@@ -13,22 +13,22 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Download APK from successful build
+      - name: Download standalone APK from successful build
         uses: actions/download-artifact@v4
         with:
-          name: scent-lab-android-apk
+          name: scent-lab-android-release-apk
           path: dist
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish preview release
+      - name: Publish standalone preview release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0-preview
-          name: SCENT LAB v0.1.0 Preview
+          tag_name: v0.1.1-preview
+          name: SCENT LAB v0.1.1 Standalone Preview
           prerelease: true
           make_latest: false
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: dist/app-debug.apk
+          files: dist/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
