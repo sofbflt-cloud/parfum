@@ -12,6 +12,9 @@ on:
       - "scripts/**"
       - ".github/workflows/android-apk-final.yml"
   workflow_dispatch:
+concurrency:
+  group: scent-lab-android-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
