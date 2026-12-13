@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#322039"/><stop offset=".65" stop-color="#160F1C"/><stop offset="1" stop-color="#08070B"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0BE"/><stop offset=".5" stop-color="#D9A84F"/><stop offset="1" stop-color="#936020"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="512" cy="405" r="258" fill="none" stroke="url(#gold)" stroke-width="8" opacity=".75"/>
+<path d="M512 210 C482 251 475 271 512 297 C549 271 542 251 512 210Z" fill="url(#gold)"/>
+<path d="M438 326 H586 V389 H438Z" fill="url(#gold)"/>
+<path d="M452 389 H572 V437 H452Z" fill="none" stroke="url(#gold)" stroke-width="10"/>
+<path d="M396 437 Q370 437 370 466 V654 Q370 712 430 712 H594 Q654 712 654 654 V466 Q654 437 628 437Z" fill="#FFFFFF" fill-opacity=".05" stroke="url(#gold)" stroke-width="15"/>
+<path d="M431 595 C477 514 535 506 593 453 C583 539 547 573 512 600 C546 596 575 613 586 647 C543 631 515 629 487 648 C460 666 440 645 445 620 C448 606 459 594 474 583Z" fill="url(#gold)"/>
+<text x="512" y="835" text-anchor="middle" font-family="Georgia,serif" font-size="82" letter-spacing="9" fill="url(#gold)">SCENT LAB</text>
+<text x="512" y="898" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" letter-spacing="8" fill="#E8D4A7">THE ART OF PERFUMERY</text>
+</svg>
