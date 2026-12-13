@@ -228,7 +228,7 @@ type TabKey = "home" | "studio" | "library" | "aging" | "knowledge";
 const TAB_KEYS: TabKey[] = ["home", "studio", "library", "aging", "knowledge"];
 
 function makeId(): string {
-  return \`\${Date.now()}-\${Math.random().toString(36).slice(2, 8)}\`;
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function displayName(item: Ingredient, language: Language): string {
@@ -311,7 +311,7 @@ function App(): React.JSX.Element {
     const query = search.trim().toLocaleLowerCase();
     return INGREDIENTS.filter((item) => {
       const matchesFamily = familyFilter === "all" || item.family === familyFilter;
-      const name = \`\${item.nameAr} \${item.nameEn}\`.toLocaleLowerCase();
+      const name = `${item.nameAr} ${item.nameEn}`.toLocaleLowerCase();
       return matchesFamily && (!query || name.includes(query));
     });
   }, [familyFilter, search]);
@@ -402,7 +402,7 @@ function App(): React.JSX.Element {
   function formulaPartsText(formula: Formula): string {
     return formula.parts.map((part) => {
       const ingredient = INGREDIENTS.find((item) => item.id === part.ingredientId);
-      return \`\${ingredient ? displayName(ingredient, language) : part.ingredientId} \${part.percentage}%\`;
+      return `${ingredient ? displayName(ingredient, language) : part.ingredientId} ${part.percentage}%`;
     }).join(" · ");
   }
 
@@ -501,7 +501,7 @@ function App(): React.JSX.Element {
           />
           <View style={[styles.twoFields, isArabic ? styles.rowRtl : styles.rowLtr]}>
             <View style={styles.fieldHalf}>
-              <FieldLabel text={\`\${t("volume")} (\${t("ml")})\`} />
+              <FieldLabel text={`${t("volume")} (${t("ml")})`} />
               <TextInput
                 value={volume}
                 onChangeText={setVolume}
@@ -510,7 +510,7 @@ function App(): React.JSX.Element {
               />
             </View>
             <View style={styles.fieldHalf}>
-              <FieldLabel text={\`\${t("concentration")} (\${t("percent")})\`} />
+              <FieldLabel text={`${t("concentration")} (${t("percent")})`} />
               <TextInput
                 value={concentration}
                 onChangeText={setConcentration}
@@ -664,7 +664,7 @@ function App(): React.JSX.Element {
                 </View>
               </View>
               <View style={styles.progressTrack}>
-                <View style={[styles.progressFill, { width: \`\${progress}%\` }]} />
+                <View style={[styles.progressFill, { width: `${progress}%` }]} />
               </View>
               <View style={[styles.progressMeta, isArabic ? styles.rowRtl : styles.rowLtr]}>
                 <Text style={styles.mutedSmall}>{elapsedDays} {t("days")}</Text>
