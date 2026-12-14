@@ -56,7 +56,7 @@ function partDescription(parts: FormulaPart[]): string {
   }).join("  ·  ");
 }
 
-export default function App(): React.JSX.Element {
+export default function RootApp(): React.JSX.Element {
   const [state, setState] = useState<PersistedState>(INITIAL);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>("home");
