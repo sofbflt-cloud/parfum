@@ -23,8 +23,8 @@ jobs:
       - name: Publish standalone preview release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.2-preview
-          name: SCENT LAB v0.1.2 Fixed Preview
+          tag_name: v0.2.0-preview
+          name: SCENT LAB v0.2.0 Atelier Redesign
           prerelease: true
           make_latest: false
           overwrite_files: true
