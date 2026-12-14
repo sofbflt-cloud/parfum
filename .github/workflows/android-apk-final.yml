@@ -43,6 +43,19 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Install icon renderer
         run: npm install --no-save --no-audit --no-fund sharp
+      - name: Use preinstalled JDK without Foojay auto-download
+        shell: bash
+        run: |
+          SETTINGS="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$SETTINGS"
+          sed -i '/org\.gradle\.toolchains\.foojay-resolver-convention/d' "$SETTINGS"
+          mkdir -p "$HOME/.gradle"
+          {
+            echo "org.gradle.java.installations.auto-download=false"
+            echo "org.gradle.java.installations.paths=$JAVA_HOME"
+          } >> "$HOME/.gradle/gradle.properties"
+          grep -n "foojay-resolver-convention" "$SETTINGS" && exit 1 || true
+          java -version
       - name: Generate app icon and splash assets
         run: node scripts/generate-icons.mjs
       - name: Verify project
