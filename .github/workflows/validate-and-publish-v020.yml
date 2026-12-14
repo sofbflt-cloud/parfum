@@ -1,0 +1,84 @@
+name: Validate and publish SCENT LAB v0.2.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validate-and-publish-v020.yml"
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: scent-lab-v020-validation
+  cancel-in-progress: true
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout current smoke test script
+        uses: actions/checkout@v4
+      - name: Android SDK
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          cmdline-tools-version: 15859902
+          accept-android-sdk-licenses: true
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - name: Download already built release APK
+        uses: actions/download-artifact@v4
+        with:
+          name: scent-lab-android-release-apk
+          path: dist
+          run-id: 49229795208
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify downloaded APK signature and contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp dist/app-release.apk app-release.apk
+          test -s app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose app-release.apk
+          unzip -l app-release.apk | grep -E 'assets/index.android.bundle'
+          file app-release.apk
+          sha256sum app-release.apk
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and verify app startup on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
+          disable-animations: true
+          script: bash scripts/smoke-test-android.sh
+      - name: Upload startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scent-lab-v020-startup-diagnostics
+          path: startup-logcat.txt
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload validated APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: scent-lab-v020-validated-apk
+          path: app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish validated SCENT LAB release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.2.0-preview
+          name: SCENT LAB v0.2.0 Atelier Redesign
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
