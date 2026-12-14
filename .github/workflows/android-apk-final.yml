@@ -120,30 +120,7 @@ jobs:
           profile: pixel_7_pro
           emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
           disable-animations: true
-          script: |
-            set -eu
-            adb install -r app-release.apk
-            adb logcat -c
-            adb shell am force-stop com.scentlab.perfumery
-            adb shell monkey -p com.scentlab.perfumery 1
-            sleep 25
-            adb logcat -d -v time > startup-logcat.txt
-            if ! adb shell pidof com.scentlab.perfumery >/dev/null; then
-              echo "SCENT LAB process exited during startup."
-              grep -n -A 20 -B 10 -E "FATAL EXCEPTION|ReactNativeJS|AndroidRuntime|SIGSEGV|Fatal signal" startup-logcat.txt || true
-              exit 1
-            fi
-            if ! adb shell dumpsys activity activities | grep -m 1 "com.scentlab.perfumery" >/dev/null; then
-              echo "SCENT LAB activity not visible after launch."
-              grep -n -A 20 -B 10 -E "FATAL EXCEPTION|ReactNativeJS|AndroidRuntime|SIGSEGV|Fatal signal" startup-logcat.txt || true
-              exit 1
-            fi
-            if grep -E "FATAL EXCEPTION|Fatal signal" startup-logcat.txt >/dev/null 2>&1; then
-              echo "A fatal Android exception was recorded during startup."
-              grep -n -A 20 -B 10 -E "FATAL EXCEPTION|Fatal signal" startup-logcat.txt || true
-              exit 1
-            fi
-            echo "SCENT LAB remained running after launch."
+          script: bash scripts/smoke-test-android.sh
       - name: Upload startup diagnostics
         if: always()
         uses: actions/upload-artifact@v4
