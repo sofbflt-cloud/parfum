@@ -12,7 +12,7 @@
       "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-foreground.png",
-        "backgroundColor": "#120D16"
+        "backgroundColor": "#182D2A"
       }
     },
     "extra": {
@@ -23,7 +23,7 @@
       "image": "./assets/splash.png",
       "imageWidth": 240,
       "resizeMode": "contain",
-      "backgroundColor": "#120D16"
+      "backgroundColor": "#182D2A"
     }
   }
 }
