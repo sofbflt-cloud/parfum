@@ -3,13 +3,13 @@
     "name": "SCENT LAB",
     "slug": "scent-lab",
     "scheme": "scentlab",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "android": {
       "package": "com.scentlab.perfumery",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-foreground.png",
         "backgroundColor": "#120D16"
